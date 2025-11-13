@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Burger House - A Melhor Hamburgueria da Cidade</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .category-active {
+            background: linear-gradient(135deg, #f97316 0%, #dc2626 100%);
+            color: white;
+        }
+        
+        .cart-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #ef4444;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .burger-card {
+            transition: all 0.3s ease;
+        }
+        
+        .burger-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        .slide-in {
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        .hero-bg {
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('https://images.unsplash.com/photo-1571091718767-18b5b1457add?w=1600&h=600&fit=crop');
+            background-size: cover;
+            background-position: center;
+        }
+        
+        .quantity-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        
+        .quantity-btn:hover {
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="bg-white shadow-md sticky top-0 z-40">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex justify-between items-center">
+                <!-- Logo -->
+                <div class="flex items-center space-x-2">
+                    <i class="fas fa-burger text-3xl text-orange-500"></i>
+                    <span class="text-2xl font-bold text-gray-800">Burger House</span>
+                </div>
+                
+                <!-- Search Bar (Desktop) -->
+                <div class="hidden md:flex items-center flex-1 max-w-md mx-8">
+                    <div class="relative w-full">
+                        <input type="text" placeholder="Buscar lanches..." 
+                               class="w-full px-4 py-2 pr-10 border border-gray-300 rounded-full focus:outline-none focus:border-orange-500">
+                        <i class="fas fa-search absolute right-3 top-3 text-gray-400"></i>
+                    </div>
+                </div>
+                
+                <!-- Right Actions -->
+                <div class="flex items-center space-x-4">
+                    <!-- User Account -->
+                    <div id="userSection" class="flex items-center">
+                        <button id="loginBtn" onclick="openLoginModal()" 
+                                class="flex items-center space-x-2 text-gray-700 hover:text-orange-500 transition">
+                            <i class="fas fa-user-circle text-2xl"></i>
+                            <span class="hidden md:inline">Entrar</span>
+                        </button>
+                        <div id="userProfile" class="hidden flex items-center space-x-2">
+                            <i class="fas fa-user-circle text-2xl text-orange-500"></i>
+                            <span id="userName" class="font-semibold text-gray-700"></span>
+                            <button onclick="logout()" class="text-sm text-red-500 hover:underline ml-2">Sair</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Cart -->
+                    <button onclick="toggleCart()" class="relative">
+                        <i class="fas fa-shopping-cart text-2xl text-gray-700 hover:text-orange-500 transition"></i>
+                        <span id="cartCount" class="cart-badge hidden">0</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero-bg h-96 flex items-center justify-center text-white">
+        <div class="text-center">
+            <h1 class="text-5xl md:text-6xl font-bold mb-4">Burger House</h1>
+            <p class="text-xl mb-8">Os melhores hambúrgueres da cidade!</p>
+            <button onclick="scrollToMenu()" class="bg-orange-500 hover:bg-orange-600 text-white px-8 py-3 rounded-full font-bold text-lg transition transform hover:scale-105">
+                Ver Cardápio
+            </button>
+        </div>
+    </section>
+
+    <!-- Categories -->
+    <section class="bg-white py-6 shadow-sm sticky top-16 z-30">
+        <div class="container mx-auto px-4">
+            <div class="flex space-x-4 overflow-x-auto pb-2">
+                <button onclick="filterCategory('todos')" class="category-btn category-active px-6 py-2 rounded-full font-semibold whitespace-nowrap transition">
+                    <i class="fas fa-th-large mr-2"></i>Todos
+                </button>
+                <button onclick="filterCategory('mais-pedidos')" class="category-btn bg-gray-100 text-gray-700 hover:bg-gray-200 px-6 py-2 rounded-full font-semibold whitespace-nowrap transition">
+                    <i class="fas fa-fire mr-2"></i>Mais Pedidos
+                </button>
+                <button onclick="filterCategory('normal')" class="category-btn bg-gray-100 text-gray-700 hover:bg-gray-200 px-6 py-2 rounded-full font-semibold whitespace-nowrap transition">
+                    <i class="fas fa-hamburger mr-2"></i>Tradicionais
+                </button>
+                <button onclick="filterCategory('kids')" class="category-btn bg-gray-100 text-gray-700 hover:bg-gray-200 px-6 py-2 rounded-full font-semibold whitespace-nowrap transition">
+                    <i class="fas fa-child mr-2"></i>Kids
+                </button>
+                <button onclick="filterCategory('fitness')" class="category-btn bg-gray-100 text-gray-700 hover:bg-gray-200 px-6 py-2 rounded-full font-semibold whitespace-nowrap transition">
+                    <i class="fas fa-dumbbell mr-2"></i>Fitness
+                </button>
+                <button onclick="filterCategory('bebidas')" class="category-btn bg-gray-100 text-gray-700 hover:bg-gray-200 px-6 py-2 rounded-full font-semibold whitespace-nowrap transition">
+                    <i class="fas fa-glass-cheers mr-2"></i>Bebidas
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Menu Section -->
+    <section id="menu" class="py-12">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-gray-800 mb-8">Nosso Cardápio</h2>
+            
+            <!-- Products Grid -->
+            <div id="productsGrid" class="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <!-- Products will be loaded here by JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Cart Sidebar -->
+    <div id="cartSidebar" class="fixed right-0 top-0 h-full w-96 bg-white shadow-2xl transform translate-x-full transition-transform z-50">
+        <div class="flex flex-col h-full">
+            <!-- Cart Header -->
+            <div class="bg-orange-500 text-white p-4 flex justify-between items-center">
+                <h3 class="text-xl font-bold">
+                    <i class="fas fa-shopping-cart mr-2"></i>Seu Carrinho
+                </h3>
+                <button onclick="toggleCart()" class="text-2xl hover:text-gray-200">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <!-- Cart Items -->
+            <div id="cartItems" class="flex-1 overflow-y-auto p-4">
+                <!-- Cart items will be added here -->
+            </div>
+            
+            <!-- Cart Footer -->
+            <div class="border-t p-4">
+                <div class="flex justify-between mb-4">
+                    <span class="text-lg font-semibold">Total:</span>
+                    <span id="cartTotal" class="text-2xl font-bold text-orange-500">R$ 0,00</span>
+                </div>
+                <button onclick="checkout()" class="w-full bg-green-500 hover:bg-green-600 text-white py-3 rounded-lg font-bold transition">
+                    <i class="fas fa-check-circle mr-2"></i>Finalizar Pedido
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Modal -->
+    <div id="paymentModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg p-8 max-w-md w-full mx-4">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">Forma de Pagamento</h2>
+                <button onclick="closePaymentModal()" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-2xl"></i>
+                </button>
+            </div>
+            
+            <!-- Order Summary -->
+            <div class="bg-gray-50 p-4 rounded-lg mb-6">
+                <h3 class="font-semibold mb-2">Resumo do Pedido</h3>
+                <div id="orderSummary" class="text-sm text-gray-600 mb-2">
+                    <!-- Items will be listed here -->
+                </div>
+                <div class="border-t pt-2 mt-2">
+                    <div class="flex justify-between font-bold">
+                        <span>Total:</span>
+                        <span id="paymentTotal" class="text-orange-500">R$ 0,00</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Payment Methods -->
+            <h3 class="font-semibold mb-4">Escolha a forma de pagamento:</h3>
+            <div class="space-y-3 mb-6">
+                <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-gray-50 transition">
+                    <input type="radio" name="payment" value="credit" class="mr-3" checked>
+                    <i class="fas fa-credit-card text-gray-600 mr-3"></i>
+                    <div>
+                        <div class="font-semibold">Cartão de Crédito</div>
+                        <div class="text-sm text-gray-500">Parcele em até 3x sem juros</div>
+                    </div>
+                </label>
+                
+                <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-gray-50 transition">
+                    <input type="radio" name="payment" value="debit" class="mr-3">
+                    <i class="fas fa-credit-card text-gray-600 mr-3"></i>
+                    <div>
+                        <div class="font-semibold">Cartão de Débito</div>
+                        <div class="text-sm text-gray-500">Débito à vista</div>
+                    </div>
+                </label>
+                
+                <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-gray-50 transition">
+                    <input type="radio" name="payment" value="pix" class="mr-3">
+                    <i class="fas fa-qrcode text-gray-600 mr-3"></i>
+                    <div>
+                        <div class="font-semibold">PIX</div>
+                        <div class="text-sm text-gray-500">Pagamento instantâneo com 5% de desconto</div>
+                    </div>
+                </label>
+                
+                <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-gray-50 transition">
+                    <input type="radio" name="payment" value="cash" class="mr-3">
+                    <i class="fas fa-money-bill-wave text-gray-600 mr-3"></i>
+                    <div>
+                        <div class="font-semibold">Dinheiro</div>
+                        <div class="text-sm text-gray-500">Pagar na entrega</div>
+                    </div>
+                </label>
+            </div>
+            
+            <!-- Delivery Address -->
+            <div class="mb-6">
+                <label class="block text-gray-700 mb-2">Endereço de Entrega</label>
+                <input type="text" id="deliveryAddress" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-orange-500" 
+                       placeholder="Ex: Rua das Flores, 123">
+            </div>
+            
+            <!-- Confirm Button -->
+            <button onclick="confirmPayment()" class="w-full bg-green-500 hover:bg-green-600 text-white py-3 rounded-lg font-bold transition">
+                <i class="fas fa-check mr-2"></i>Confirmar Pagamento
+            </button>
+        </div>
+    </div>
+
+    <!-- Order Success Modal -->
+    <div id="successModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg p-8 max-w-md w-full mx-4 text-center">
+            <!-- Success Animation -->
+            <div class="mb-6">
+                <div class="w-24 h-24 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-check-circle text-5xl text-green-500"></i>
+                </div>
+                <h2 class="text-3xl font-bold text-gray-800 mb-2">Pedido Confirmado!</h2>
+                <p class="text-gray-600">Seu pedido foi aprovado com sucesso</p>
+            </div>
+            
+            <!-- Order Details -->
+            <div class="bg-gray-50 p-4 rounded-lg mb-6">
+                <div class="mb-4">
+                    <p class="text-sm text-gray-500 mb-1">Número do Pedido</p>
+                    <p id="orderNumber" class="text-2xl font-bold text-orange-500">#0000</p>
+                </div>
+                <div class="mb-4">
+                    <p class="text-sm text-gray-500 mb-1">Valor Total</p>
+                    <p id="successTotal" class="text-2xl font-bold text-gray-800">R$ 0,00</p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500 mb-1">Tempo Estimado</p>
+                    <p class="text-lg font-semibold text-gray-700">
+                        <i class="fas fa-clock text-orange-500 mr-2"></i>30-45 minutos
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Status Message -->
+            <div class="bg-orange-50 p-4 rounded-lg mb-6">
+                <p class="text-orange-800 font-semibold mb-2">
+                    <i class="fas fa-motorcycle mr-2"></i>Seu pedido já está sendo preparado!
+                </p>
+                <p class="text-sm text-orange-600">Você receberá atualizações sobre o status do seu pedido</p>
+            </div>
+            
+            <!-- Action Buttons -->
+            <div class="space-y-3">
+                <button onclick="trackOrder()" class="w-full bg-orange-500 hover:bg-orange-600 text-white py-3 rounded-lg font-bold transition">
+                    <i class="fas fa-map-marked-alt mr-2"></i>Acompanhar Pedido
+                </button>
+                <button onclick="backToMenu()" class="w-full bg-gray-200 hover:bg-gray-300 text-gray-800 py-3 rounded-lg font-bold transition">
+                    <i class="fas fa-arrow-left mr-2"></i>Voltar para o Menu
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg p-8 max-w-md w-full mx-4">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">Entrar ou Cadastrar</h2>
+                <button onclick="closeLoginModal()" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-2xl"></i>
+                </button>
+            </div>
+            
+            <!-- Login/Register Tabs -->
+            <div class="flex mb-6">
+                <button id="loginTab" onclick="showLoginForm()" class="flex-1 py-2 border-b-2 border-orange-500 text-orange-500 font-semibold">
+                    Entrar
+                </button>
+                <button id="registerTab" onclick="showRegisterForm()" class="flex-1 py-2 border-b-2 border-gray-300 text-gray-500 font-semibold">
+                    Cadastrar
+                </button>
+            </div>
+            
+            <!-- Login Form -->
+            <div id="loginForm">
+                <div class="mb-4">
+                    <label class="block text-gray-700 mb-2">E-mail</label>
+                    <input type="email" id="loginEmail" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-orange-500" 
+                           placeholder="seu@email.com">
+                </div>
+                <div class="mb-6">
+                    <label class="block text-gray-700 mb-2">Senha</label>
+                    <input type="password" id="loginPassword" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-orange-500" 
+                           placeholder="••••••••">
+                </div>
+                <button onclick="login()" class="w-full bg-orange-500 hover:bg-orange-600 text-white py-3 rounded-lg font-bold transition">
+                    Entrar
+                </button>
+            </div>
+            
+            <!-- Register Form -->
+            <div id="registerForm" class="hidden">
+                <div class="mb-4">
+                    <label class="block text-gray-700 mb-2">Nome</label>
+                    <input type="text" id="registerName" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-orange-500" 
+                           placeholder="Seu nome">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 mb-2">E-mail</label>
+                    <input type="email" id="registerEmail" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-orange-500" 
+                           placeholder="seu@email.com">
+                </div>
+                <div class="mb-6">
+                    <label class="block text-gray-700 mb-2">Senha</label>
+                    <input type="password" id="registerPassword" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-orange-500" 
+                           placeholder="••••••••">
+                </div>
+                <button onclick="register()" class="w-full bg-orange-500 hover:bg-orange-600 text-white py-3 rounded-lg font-bold transition">
+                    Cadastrar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-12 mt-20">
+        <div class="container mx-auto px-4">
+            <div class="grid md:grid-cols-4 gap-8">
+                <div>
+                    <h3 class="text-xl font-bold mb-4">
+                        <i class="fas fa-burger mr-2"></i>Burger House
+                    </h3>
+                    <p class="text-gray-400">Os melhores hambúrgueres artesanais da cidade, feitos com amor e ingredientes selecionados.</p>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Links Rápidos</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-orange-500">Cardápio</a></li>
+                        <li><a href="#" class="hover:text-orange-500">Promoções</a></li>
+                        <li><a href="#" class="hover:text-orange-500">Sobre Nós</a></li>
+                        <li><a href="#" class="hover:text-orange-500">Contato</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Horário de Funcionamento</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li>Segunda a Quinta: 18h - 23h</li>
+                        <li>Sexta e Sábado: 18h - 00h</li>
+                        <li>Domingo: 18h - 23h</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Redes Sociais</h4>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-2xl hover:text-orange-500"><i class="fab fa-facebook"></i></a>
+                        <a href="#" class="text-2xl hover:text-orange-500"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="text-2xl hover:text-orange-500"><i class="fab fa-whatsapp"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-400">
+                <p>© 2024 Burger House. Todos os direitos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Products Data
+        const products = [
+            // Mais Pedidos
+            {
+                id: 1,
+                name: 'Classic Burger',
+                category: ['mais-pedidos', 'normal'],
+                price: 28.90,
+                image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400&h=300&fit=crop',
+                description: 'Hambúrguer artesanal 180g, queijo cheddar, alface, tomate, cebola e molho especial'
+            },
+            {
+                id: 2,
+                name: 'Bacon Deluxe',
+                category: ['mais-pedidos', 'normal'],
+                price: 35.90,
+                image: 'https://images.unsplash.com/photo-1553979459-d2229ba7433b?w=400&h=300&fit=crop',
+                description: 'Hambúrguer 200g, bacon crocante, queijo, alface, tomate e maionese da casa'
+            },
+            {
+                id: 3,
+                name: 'Double Cheese',
+                category: ['mais-pedidos', 'normal'],
+                price: 42.90,
+                image: 'https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?w=400&h=300&fit=crop',
+                description: 'Dois hambúrgueres de 150g, duplo queijo, picles, cebola e molho especial'
+            },
+            
+            // Normal/Tradicionais
+            {
+                id: 4,
+                name: 'Tradicional',
+                category: ['normal'],
+                price: 24.90,
+                image: 'https://images.unsplash.com/photo-1571091718767-18b5b1457add?w=400&h=300&fit=crop',
+                description: 'Hambúrguer 150g, queijo, alface, tomate e maionese'
+            },
+            {
+                id: 5,
+                name: 'BBQ Burger',
+                category: ['normal'],
+                price: 32.90,
+                image: 'https://images.unsplash.com/photo-1565299507177-b0ac66763828?w=400&h=300&fit=crop',
+                description: 'Hambúrguer 180g, queijo, cebola caramelizada, molho barbecue'
+            },
+            
+            // Kids
+            {
+                id: 6,
+                name: 'Mini Burger Kids',
+                category: ['kids'],
+                price: 18.90,
+                image: 'https://images.unsplash.com/photo-1580013620080-c663cf50ec6a?w=400&h=300&fit=crop',
+                description: 'Mini hambúrguer 100g, queijo e ketchup. Acompanha batata smile'
+            },
+            {
+                id: 7,
+                name: 'Chicken Kids',
+                category: ['kids'],
+                price: 16.90,
+                image: 'https://images.unsplash.com/photo-1562967914-608f82629710?w=400&h=300&fit=crop',
+                description: 'Nuggets de frango, batata frita e suco'
+            },
+            {
+                id: 8,
+                name: 'Combo Feliz',
+                category: ['kids'],
+                price: 22.90,
+                image: 'https://images.unsplash.com/photo-1584178639036-613ba57e5e39?w=400&h=300&fit=crop',
+                description: 'Mini hambúrguer, batata, suco e brinquedo surpresa'
+            },
+            
+            // Fitness
+            {
+                id: 9,
+                name: 'Fit Burger',
+                category: ['fitness'],
+                price: 29.90,
+                image: 'https://images.unsplash.com/photo-1535140728325-a4d3707eee61?w=400&h=300&fit=crop',
+                description: 'Hambúrguer de frango grelhado, pão integral, salada e molho light'
+            },
+            {
+                id: 10,
+                name: 'Veggie Power',
+                category: ['fitness'],
+                price: 26.90,
+                image: 'https://images.unsplash.com/photo-1520072959219-c595dc870360?w=400&h=300&fit=crop',
+                description: 'Hambúrguer de grão de bico, pão integral, vegetais grelhados'
+            },
+            {
+                id: 11,
+                name: 'Low Carb',
+                category: ['fitness'],
+                price: 31.90,
+                image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400&h=300&fit=crop',
+                description: 'Hambúrguer proteico sem pão, envolvido em alface, queijo cottage'
+            },
+            
+            // Bebidas
+            {
+                id: 12,
+                name: 'Coca-Cola',
+                category: ['bebidas'],
+                price: 8.00,
+                image: 'https://images.unsplash.com/photo-1554866585-cd94860890b7?w=400&h=300&fit=crop',
+                description: 'Coca-Cola lata 350ml'
+            },
+            {
+                id: 13,
+                name: 'Guaraná Antarctica',
+                category: ['bebidas'],
+                price: 7.00,
+                image: 'https://images.unsplash.com/photo-1625772299848-391b6a87d7b3?w=400&h=300&fit=crop',
+                description: 'Guaraná Antarctica lata 350ml'
+            },
+            {
+                id: 14,
+                name: 'Suco Natural',
+                category: ['bebidas'],
+                price: 10.00,
+                image: 'https://images.unsplash.com/photo-1613478223719-2ab802602423?w=400&h=300&fit=crop',
+                description: 'Suco natural da fruta 400ml'
+            },
+            {
+                id: 15,
+                name: 'Água Mineral',
+                category: ['bebidas'],
+                price: 4.00,
+                image: 'https://images.unsplash.com/photo-1548839140-29a749e1cf4d?w=400&h=300&fit=crop',
+                description: 'Água mineral 500ml'
+            },
+            {
+                id: 16,
+                name: 'Milkshake',
+                category: ['bebidas'],
+                price: 16.00,
+                image: 'https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=400&h=300&fit=crop',
+                description: 'Milkshake 400ml - Chocolate, Morango ou Baunilha'
+            }
+        ];
+
+        // Application State
+        let cart = [];
+        let currentUser = null;
+        let currentFilter = 'todos';
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadProducts('todos');
+            checkLoggedUser();
+            updateCartUI();
+        });
+
+        // Product Functions
+        function loadProducts(category) {
+            const grid = document.getElementById('productsGrid');
+            grid.innerHTML = '';
+            
+            let filteredProducts = products;
+            if (category !== 'todos') {
+                filteredProducts = products.filter(p => p.category.includes(category));
+            }
+            
+            filteredProducts.forEach(product => {
+                const productCard = createProductCard(product);
+                grid.innerHTML += productCard;
+            });
+        }
+
+        function createProductCard(product) {
+            const cartItem = cart.find(item => item.id === product.id);
+            const quantity = cartItem ? cartItem.quantity : 0;
+            
+            return `
+                <div class="burger-card bg-white rounded-lg shadow-md overflow-hidden">
+                    <img src="${product.image}" alt="${product.name}" class="w-full h-48 object-cover">
+                    <div class="p-4">
+                        <h3 class="font-bold text-lg mb-2">${product.name}</h3>
+                        <p class="text-gray-600 text-sm mb-3">${product.description}</p>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-2xl font-bold text-orange-500">R$ ${product.price.toFixed(2)}</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            ${quantity === 0 ? `
+                                <button onclick="addToCart(${product.id})" 
+                                        class="flex-1 bg-orange-500 hover:bg-orange-600 text-white py-2 px-4 rounded-lg font-semibold transition">
+                                    <i class="fas fa-cart-plus mr-2"></i>Adicionar
+                                </button>
+                            ` : `
+                                <div class="flex items-center space-x-3 w-full justify-center">
+                                    <button onclick="decreaseQuantity(${product.id})" 
+                                            class="quantity-btn bg-orange-100 hover:bg-orange-200 text-orange-600">
+                                        <i class="fas fa-minus"></i>
+                                    </button>
+                                    <span class="font-bold text-lg w-8 text-center">${quantity}</span>
+                                    <button onclick="increaseQuantity(${product.id})" 
+                                            class="quantity-btn bg-orange-500 hover:bg-orange-600 text-white">
+                                        <i class="fas fa-plus"></i>
+                                    </button>
+                                </div>
+                            `}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Cart Functions
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            const existingItem = cart.find(item => item.id === productId);
+            
+            if (existingItem) {
+                existingItem.quantity++;
+            } else {
+                cart.push({
+                    ...product,
+                    quantity: 1
+                });
+            }
+            
+            updateCartUI();
+            loadProducts(currentFilter);
+            showNotification('Produto adicionado ao carrinho!');
+        }
+
+        function increaseQuantity(productId) {
+            const item = cart.find(item => item.id === productId);
+            if (item) {
+                item.quantity++;
+                updateCartUI();
+                loadProducts(currentFilter);
+            }
+        }
+
+        function decreaseQuantity(productId) {
+            const itemIndex = cart.findIndex(item => item.id === productId);
+            if (itemIndex !== -1) {
+                if (cart[itemIndex].quantity > 1) {
+                    cart[itemIndex].quantity--;
+                } else {
+                    cart.splice(itemIndex, 1);
+                }
+                updateCartUI();
+                loadProducts(currentFilter);
+            }
+        }
+
+        function removeFromCart(productId) {
+            cart = cart.filter(item => item.id !== productId);
+            updateCartUI();
+            loadProducts(currentFilter);
+        }
+
+        function updateCartUI() {
+            // Update cart count
+            const cartCount = document.getElementById('cartCount');
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            
+            if (totalItems > 0) {
+                cartCount.textContent = totalItems;
+                cartCount.classList.remove('hidden');
+            } else {
+                cartCount.classList.add('hidden');
+            }
+            
+            // Update cart items
+            const cartItemsContainer = document.getElementById('cartItems');
+            if (cart.length === 0) {
+                cartItemsContainer.innerHTML = `
+                    <div class="text-center py-8">
+                        <i class="fas fa-shopping-basket text-6xl text-gray-300 mb-4"></i>
+                        <p class="text-gray-500">Seu carrinho está vazio</p>
+                    </div>
+                `;
+            } else {
+                cartItemsContainer.innerHTML = cart.map(item => `
+                    <div class="flex items-center space-x-4 mb-4 pb-4 border-b">
+                        <img src="${item.image}" alt="${item.name}" class="w-20 h-20 object-cover rounded-lg">
+                        <div class="flex-1">
+                            <h4 class="font-semibold">${item.name}</h4>
+                            <p class="text-orange-500 font-bold">R$ ${item.price.toFixed(2)}</p>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <button onclick="decreaseQuantity(${item.id})" 
+                                    class="w-8 h-8 bg-gray-100 hover:bg-gray-200 rounded-full flex items-center justify-center">
+                                <i class="fas fa-minus text-sm"></i>
+                            </button>
+                            <span class="font-bold w-8 text-center">${item.quantity}</span>
+                            <button onclick="increaseQuantity(${item.id})" 
+                                    class="w-8 h-8 bg-orange-500 hover:bg-orange-600 text-white rounded-full flex items-center justify-center">
+                                <i class="fas fa-plus text-sm"></i>
+                            </button>
+                        </div>
+                        <button onclick="removeFromCart(${item.id})" class="text-red-500 hover:text-red-700">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `).join('');
+            }
+            
+            // Update total
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            document.getElementById('cartTotal').textContent = `R$ ${total.toFixed(2)}`;
+        }
+
+        function toggleCart() {
+            const sidebar = document.getElementById('cartSidebar');
+            sidebar.classList.toggle('translate-x-full');
+            if (!sidebar.classList.contains('translate-x-full')) {
+                sidebar.classList.add('slide-in');
+            }
+        }
+
+        function checkout() {
+            if (!currentUser) {
+                showNotification('⚠️ Faça login para continuar', 'warning');
+                openLoginModal();
+                toggleCart();
+                return;
+            }
+            
+            if (cart.length === 0) {
+                showNotification('⚠️ Seu carrinho está vazio!', 'warning');
+                return;
+            }
+            
+            // Open payment modal
+            openPaymentModal();
+            toggleCart();
+        }
+
+        // Payment Functions
+        function openPaymentModal() {
+            const modal = document.getElementById('paymentModal');
+            modal.classList.remove('hidden');
+            
+            // Update order summary
+            const orderSummary = document.getElementById('orderSummary');
+            orderSummary.innerHTML = cart.map(item => `
+                <div class="flex justify-between mb-1">
+                    <span>${item.quantity}x ${item.name}</span>
+                    <span class="font-semibold">R$ ${(item.price * item.quantity).toFixed(2)}</span>
+                </div>
+            `).join('');
+            
+            // Calculate total with discount for PIX
+            updatePaymentTotal();
+        }
+
+        function closePaymentModal() {
+            document.getElementById('paymentModal').classList.add('hidden');
+        }
+
+        function updatePaymentTotal() {
+            const paymentMethod = document.querySelector('input[name="payment"]:checked').value;
+            let total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            
+            // Apply 5% discount for PIX
+            if (paymentMethod === 'pix') {
+                total = total * 0.95;
+            }
+            
+            document.getElementById('paymentTotal').textContent = `R$ ${total.toFixed(2)}`;
+        }
+
+        // Add event listeners for payment method changes
+        document.addEventListener('DOMContentLoaded', function() {
+            loadProducts('todos');
+            checkLoggedUser();
+            updateCartUI();
+            
+            // Payment method change listener
+            const paymentRadios = document.querySelectorAll('input[name="payment"]');
+            paymentRadios.forEach(radio => {
+                radio.addEventListener('change', updatePaymentTotal);
+            });
+        });
+
+        function confirmPayment() {
+            const address = document.getElementById('deliveryAddress').value;
+            
+            if (!address.trim()) {
+                showNotification('⚠️ Por favor, informe o endereço de entrega', 'warning');
+                return;
+            }
+            
+            const paymentMethod = document.querySelector('input[name="payment"]:checked').value;
+            let total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            
+            // Apply discount for PIX
+            if (paymentMethod === 'pix') {
+                total = total * 0.95;
+            }
+            
+            // Generate order number
+            const orderNumber = Math.floor(1000 + Math.random() * 9000);
+            
+            // Close payment modal and show success modal
+            closePaymentModal();
+            showSuccessModal(orderNumber, total);
+            
+            // Clear cart
+            cart = [];
+            updateCartUI();
+        }
+
+        function showSuccessModal(orderNumber, total) {
+            const modal = document.getElementById('successModal');
+            document.getElementById('orderNumber').textContent = `#${orderNumber}`;
+            document.getElementById('successTotal').textContent = `R$ ${total.toFixed(2)}`;
+            modal.classList.remove('hidden');
+            
+            // Add success animation
+            setTimeout(() => {
+                const checkIcon = modal.querySelector('.fa-check-circle');
+                checkIcon.classList.add('animate-bounce');
+            }, 100);
+        }
+
+        function trackOrder() {
+            showNotification('📍 Rastreamento do pedido em breve disponível!', 'info');
+        }
+
+        function backToMenu() {
+            document.getElementById('successModal').classList.add('hidden');
+            scrollToMenu();
+        }
+
+        // Filter Functions
+        function filterCategory(category) {
+            currentFilter = category;
+            loadProducts(category);
+            
+            // Update active button
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.classList.remove('category-active');
+                btn.classList.add('bg-gray-100', 'text-gray-700');
+            });
+            event.target.classList.remove('bg-gray-100', 'text-gray-700');
+            event.target.classList.add('category-active');
+        }
+
+        // User Authentication Functions
+        function openLoginModal() {
+            document.getElementById('loginModal').classList.remove('hidden');
+        }
+
+        function closeLoginModal() {
+            document.getElementById('loginModal').classList.add('hidden');
+        }
+
+        function showLoginForm() {
+            document.getElementById('loginForm').classList.remove('hidden');
+            document.getElementById('registerForm').classList.add('hidden');
+            document.getElementById('loginTab').classList.add('border-orange-500', 'text-orange-500');
+            document.getElementById('loginTab').classList.remove('border-gray-300', 'text-gray-500');
+            document.getElementById('registerTab').classList.remove('border-orange-500', 'text-orange-500');
+            document.getElementById('registerTab').classList.add('border-gray-300', 'text-gray-500');
+        }
+
+        function showRegisterForm() {
+            document.getElementById('loginForm').classList.add('hidden');
+            document.getElementById('registerForm').classList.remove('hidden');
+            document.getElementById('registerTab').classList.add('border-orange-500', 'text-orange-500');
+            document.getElementById('registerTab').classList.remove('border-gray-300', 'text-gray-500');
+            document.getElementById('loginTab').classList.remove('border-orange-500', 'text-orange-500');
+            document.getElementById('loginTab').classList.add('border-gray-300', 'text-gray-500');
+        }
+
+        function login() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            if (email && password) {
+                // Simulated login
+                currentUser = { name: email.split('@')[0], email: email };
+                localStorage.setItem('user', JSON.stringify(currentUser));
+                updateUserUI();
+                closeLoginModal();
+                showNotification('Login realizado com sucesso!');
+            } else {
+                alert('Por favor, preencha todos os campos');
+            }
+        }
+
+        function register() {
+            const name = document.getElementById('registerName').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            
+            if (name && email && password) {
+                // Simulated registration
+                currentUser = { name: name, email: email };
+                localStorage.setItem('user', JSON.stringify(currentUser));
+                updateUserUI();
+                closeLoginModal();
+                showNotification('Cadastro realizado com sucesso!');
+            } else {
+                alert('Por favor, preencha todos os campos');
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('user');
+            updateUserUI();
+            showNotification('Logout realizado!');
+        }
+
+        function checkLoggedUser() {
+            const savedUser = localStorage.getItem('user');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                updateUserUI();
+            }
+        }
+
+        function updateUserUI() {
+            const loginBtn = document.getElementById('loginBtn');
+            const userProfile = document.getElementById('userProfile');
+            const userName = document.getElementById('userName');
+            
+            if (currentUser) {
+                loginBtn.classList.add('hidden');
+                userProfile.classList.remove('hidden');
+                userName.textContent = currentUser.name;
+            } else {
+                loginBtn.classList.remove('hidden');
+                userProfile.classList.add('hidden');
+            }
+        }
+
+        // Utility Functions
+        function scrollToMenu() {
+            document.getElementById('menu').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function showNotification(message, type = 'success') {
+            // Create notification element
+            const notification = document.createElement('div');
+            
+            // Set colors and icon based on type
+            let bgColor = 'bg-green-500';
+            let icon = 'fa-check-circle';
+            
+            if (type === 'warning') {
+                bgColor = 'bg-yellow-500';
+                icon = 'fa-exclamation-triangle';
+            } else if (type === 'error') {
+                bgColor = 'bg-red-500';
+                icon = 'fa-times-circle';
+            } else if (type === 'info') {
+                bgColor = 'bg-blue-500';
+                icon = 'fa-info-circle';
+            }
+            
+            notification.className = `fixed bottom-4 right-4 ${bgColor} text-white px-6 py-3 rounded-lg shadow-lg z-50 animate-fadeInUp`;
+            notification.innerHTML = `
+                <i class="fas ${icon} mr-2"></i>${message}
+            `;
+            document.body.appendChild(notification);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
